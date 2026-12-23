@@ -1,0 +1,10 @@
+{
+  "description": "Explore Ameya and Chaitali’s Marathi wedding invitation, itinerary, celebrations, photos, and venue details in an elegant digital keepsake for guests.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
