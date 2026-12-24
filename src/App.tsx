@@ -30,21 +30,21 @@ const wedding = {
 
 const days = [
   {
-    date: '9 February 2027', marathi: '९ फेब्रुवारी २०२७',
-    events: [{ id: 'mehendi', title: 'Mehendi', marathi: 'मेहंदी', time: '', marathiTime: '', venue: '', directions: '', description: 'Intricate henna, laughter and time with loved ones.' }],
+    date: '9 February 2027',
+    events: [{ id: 'mehendi', title: 'Henna Ceremony', time: '', venue: '' }],
   },
   {
-    date: '10 February 2027', marathi: '१० फेब्रुवारी २०२७',
+    date: '10 February 2027',
     events: [
-      { id: 'haldi', title: 'Haldi', marathi: 'हळद', time: '', marathiTime: '', venue: '', directions: '', description: 'Turmeric, marigolds and blessings for the bride and groom.' },
-      { id: 'sangeet', title: 'Sangeet', marathi: 'संगीत सोहळा', time: '7:00 PM onwards', marathiTime: 'सायंकाळी ७ वाजल्यापासून', venue: '', directions: '', description: 'An evening of music and dancing as both families come together.' },
+      { id: 'haldi', title: 'Turmeric Ceremony', time: '', venue: '' },
+      { id: 'sangeet', title: 'Music and Dance', time: '7:00 PM onwards', venue: '' },
     ],
   },
   {
-    date: '11 February 2027', marathi: '११ फेब्रुवारी २०२७',
+    date: '11 February 2027',
     events: [
-      { id: 'barat', title: 'Barat', marathi: 'वरात', time: '10:00 AM', marathiTime: 'सकाळी १० वाजता', venue: '', directions: '', description: 'Welcome the groom as his wedding procession arrives in celebration.' },
-      { id: 'lagna', title: 'Lagna', marathi: 'विवाह मुहूर्त', time: '11:04 AM', marathiTime: 'सकाळी ११ वाजून ०४ मिनिटे', venue: 'Mantra Celebrations Hall, Nagpur', directions: 'https://www.google.com/maps/search/?api=1&query=Mantra+Celebrations+Nagpur', description: 'The sacred Marathi wedding ceremony, witnessed by family and friends.' },
+      { id: 'barat', title: "Groom's Procession", time: '10:00 AM', venue: '' },
+      { id: 'lagna', title: 'Wedding Ceremony', time: '11:04 AM', venue: 'Mantra Celebrations Hall, Nagpur' },
     ],
   },
 ]
@@ -162,12 +162,20 @@ function Palace({ opening, onOpen }: { opening: boolean; onOpen: () => void }) {
 
 function Invitation() {
   return <section id="invitation" tabIndex={-1} className={`${velvet} relative isolate scroll-mt-16 overflow-hidden px-3 py-9 sm:px-14 sm:py-13`} data-opened>
+    <div aria-hidden="true" className="absolute inset-0 bg-[url('/wedding/damask.webp')] bg-cover bg-center opacity-25 mix-blend-screen" />
+    <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_10%,#22050f38_62%,#16040bba_100%),linear-gradient(120deg,#9a294526,transparent_35%,transparent_65%,#9a294526)]" />
     <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[30%] origin-left bg-[radial-gradient(ellipse_at_left,#9d294ac9,transparent_72%)] [animation-delay:.05s]" data-drape="left" />
     <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[30%] origin-right bg-[radial-gradient(ellipse_at_right,#9d294ac9,transparent_72%)] [animation-delay:.05s]" data-drape="right" />
     <div className="relative z-10 mb-5 text-[#f5d3a2]"></div>
     <article data-invitation-paper lang="mr" className={`${paper} relative mx-auto max-w-[780px] border border-antique px-5 py-9 text-center font-marathi text-wine shadow-[0_18px_75px_#23020d9c] sm:px-14 sm:py-12`}>
       <Frame topCorners={false} />
-      <div className="relative mx-auto max-w-3xl">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <img src="/wedding/botanicals.svg" alt="" className="absolute -left-14 -top-16 h-40 w-40 object-contain opacity-90 sm:-left-20 sm:-top-24 sm:h-52 sm:w-52" />
+        <img src="/wedding/botanicals.svg" alt="" className="absolute -right-14 -top-16 h-40 w-40 -scale-x-100 object-contain opacity-90 sm:-right-20 sm:-top-24 sm:h-52 sm:w-52" />
+        <img src="/wedding/botanicals.svg" alt="" className="absolute -bottom-16 -left-14 h-40 w-40 -scale-y-100 object-contain opacity-90 sm:-bottom-24 sm:-left-20 sm:h-52 sm:w-52" />
+        <img src="/wedding/botanicals.svg" alt="" className="absolute -bottom-16 -right-14 h-40 w-40 scale-[-1] object-contain opacity-90 sm:-bottom-24 sm:-right-20 sm:h-52 sm:w-52" />
+      </div>
+      <div className="relative z-10 mx-auto max-w-3xl">
         <div className="mx-auto mb-4 grid h-14 w-19 place-items-center rounded-[50%] border border-antique bg-wine sm:h-17 sm:w-23" data-opening-ink><ImageAsset name="monogram" alt="A&C floral monogram" eager className="h-full w-full object-contain px-1" /></div>
         <div data-opening-ink className="grid grid-cols-2 items-start gap-4 text-sm font-semibold leading-relaxed [animation-delay:.22s] sm:text-base">
           <div><p>॥ श्री गणेशाय नमः ॥</p><ImageAsset name="ganesha" alt="श्री गणेश" eager className="mx-auto mt-2 h-12 w-auto object-contain sm:h-20" /></div>
@@ -176,8 +184,7 @@ function Invitation() {
         <h2 data-opening-script className="relative mx-auto mt-2 grid w-fit place-items-center px-6 sm:-mt-8 sm:px-10">
           <ImageAsset name="shubh-vivah-calligraphy" alt="शुभ विवाह" eager className="aspect-[2110/506] h-auto w-[min(calc(100vw-7.25rem),26rem)] text-4xl font-bold sm:mt-8" />
         </h2>
-        <p data-opening-ink className="mx-auto mt-4 max-w-[54ch] text-base leading-[1.85] [animation-delay:.33s] sm:text-lg">श्री गणेश व श्री रेणुका मातेच्या कृपेने आणि आप्तस्वकीयांच्या आशीर्वादाने, आमच्या कुटुंबातील या मंगलमय विवाहसोहळ्यास आपण सहकुटुंब उपस्थित राहून वधू-वरांना शुभाशीर्वाद द्यावेत, ही सस्नेह विनंती.</p>
-        <Family role="वर" prefix="चि." name="अमेय" details="सौ. श्वेता व श्री. शशांक चंद्रकांत देशपांडे यांचे सुपुत्र" />
+        <Family role="Groom" prefix="Mr." name="Ameya" details="Son of Mrs. Shweta and Mr. Shashank Chandrakant Deshpande" />
         <div data-reveal="bloom" className="my-5 flex items-center justify-center gap-4 sm:my-6">
           <span aria-hidden="true" className="h-px w-8 bg-antique" />
           <svg role="img" aria-label="मंगल स्वस्तिक" viewBox="0 0 48 48" className="size-11 fill-current">
@@ -186,12 +193,12 @@ function Invitation() {
           </svg>
           <span aria-hidden="true" className="h-px w-8 bg-antique" />
         </div>
-        <Family role="वधू" prefix="चि. सौ. कां." name="चैताली" details="सौ. ज्योती व श्री. अनिल पुरुषोत्तमराव काळे यांची कन्या" />
+        <Family role="Bride" prefix="Ms." name="Chaitali" details="Daughter of Mrs. Jyoti and Mr. Anil Purushottamrao Kale" />
         <div data-reveal className="mt-7 sm:grid sm:grid-cols-[75px_1fr_75px] sm:items-end sm:gap-3">
           <ImageAsset name="musician-left" alt="" className="hidden w-full sm:block" />
-          <div className="text-base leading-[1.85] sm:pb-3">
-            <p className="font-semibold">प्रथम पूजावा श्री गणपती, धन्य ती भारतीय संस्कृती।<br />सर्व काही ईश्वराच्या हाती, तोच घडवितो नातीगोती.</p>
-            <p className="mt-2">या विवाह सोहळ्यास आपण सहकुटुंब उपस्थित राहून आशीर्वाद द्यावेत, हेच आग्रहाचे निमंत्रण.</p>
+          <div lang="en" className="font-sans text-base leading-[1.85] sm:pb-3">
+            <p className="font-serif text-[clamp(1.15rem,4.6vw,1.5rem)] leading-snug font-semibold italic">With Lord Ganesha&rsquo;s blessings and India&rsquo;s sacred traditions,<br />every beautiful bond is woven by the Divine.</p>
+            <p className="mx-auto mt-3 max-w-[50ch] text-sm leading-relaxed tracking-[.015em] sm:text-base">We warmly invite you and your family to join us in celebrating this wedding and shower the couple with your love and blessings.</p>
           </div>
           <ImageAsset name="musician-right" alt="" className="hidden w-full sm:block" />
         </div>
@@ -203,10 +210,13 @@ function Invitation() {
 }
 
 function Family({ role, prefix, name, details }: { role: string; prefix: string; name: string; details: string }) {
-  return <div data-reveal="page" className="mt-5">
-    <p className="text-base font-semibold">॥ {role} ॥</p>
-    <h3 className="mt-2 text-[clamp(2rem,7vw,3rem)] leading-tight font-bold"><span className="mr-2 text-base font-medium">{prefix}</span>{name}</h3>
-    <p className="mt-1 text-base leading-relaxed">{details}<br />रा. नागपूर</p>
+  return <div data-reveal="page" lang="en" className="mt-5 font-sans">
+    <p className="text-base font-semibold">{role}</p>
+    <h3 className="mt-1 flex items-baseline justify-center gap-2 leading-none">
+      <span className="text-base font-medium">{prefix}</span>
+      <span className="font-script text-[clamp(3.25rem,12vw,5.25rem)] font-medium text-wine">{name}</span>
+    </h3>
+    <p className="mt-1 text-base leading-relaxed">{details}<br />Nagpur</p>
   </div>
 }
 
@@ -413,14 +423,14 @@ function Itinerary() {
             <p className={`${eyebrow} mt-4 text-wine`}>{wedding.names}</p>
             <p className="mt-1 font-sans text-sm leading-snug text-brown">WELCOME YOU TO THEIR WEDDING CELEBRATIONS</p>
             <Rule className="my-3" />
-            <h2 lang="mr" className="font-marathi text-[clamp(1.25rem,4.4vw,2.7rem)] leading-snug font-semibold">॥ वैवाहिक कार्यक्रम ॥</h2>
-            <p className="mt-2 text-xl italic text-brown sm:text-2xl">Wedding Itinerary</p>
+            <h2 className="font-serif text-[clamp(1.25rem,4.4vw,2.7rem)] leading-snug font-semibold">Wedding Itinerary</h2>
+            <p className="mt-2 text-xl italic text-brown sm:text-2xl">February 9–11, 2027</p>
           </header>
           <Programme />
           <div id="itinerary" data-timeline className="relative scroll-mt-16">
             <span aria-hidden="true" className="absolute bottom-5 left-4 top-4 w-px bg-[#dbbea0] sm:left-1/2"><span data-timeline-ink className="absolute inset-0 origin-top bg-wine" /></span>
             {days.map(day => <div key={day.date} className="relative">
-              <h3 data-reveal className="relative z-10 mb-3 w-fit rounded-full bg-wine px-4 py-1.5 font-sans text-sm font-semibold tracking-wide text-ivory sm:mx-auto">{day.date} <span lang="mr" className="block font-marathi font-normal text-[#ffe2b2]">{day.marathi}</span></h3>
+              <h3 data-reveal className="relative z-10 mb-3 w-fit rounded-full bg-wine px-4 py-1.5 font-sans text-sm font-semibold tracking-wide text-ivory sm:mx-auto">{day.date}</h3>
               <ol className="mb-3">
                 {day.events.map(event => {
                   const left = index++ % 2 === 0
@@ -430,7 +440,6 @@ function Itinerary() {
                     <div className={`flex min-h-22 min-w-0 items-center gap-1 rounded-sm py-1.5 sm:gap-2 ${left ? 'sm:col-start-1 sm:flex-row-reverse sm:pr-6 sm:text-right' : 'sm:col-start-2 sm:pl-6'}`}>
                       <div className="min-w-0 flex-1">
                         <h4 className="text-[clamp(1.45rem,4vw,2rem)] leading-none font-semibold">{event.title}</h4>
-                        <p lang="mr" className="mt-1 font-marathi text-sm text-brown">{event.marathi}{event.marathiTime && ` · ${event.marathiTime}`}</p>
                         {event.time && <p className="mt-1 font-sans text-sm font-medium text-brown">{event.time}</p>}
                         {event.venue && <p className="mt-1 font-sans text-sm text-brown">{event.venue}</p>}
                       </div>
