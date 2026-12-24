@@ -98,6 +98,7 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
     scroll-behavior: smooth;
     scrollbar-width: none;
   }
@@ -108,6 +109,7 @@
     background: var(--color-wine);
     color: var(--color-wine);
     font-family: var(--font-serif);
+    overflow-x: clip;
   }
 
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
@@ -152,6 +154,7 @@
 @layer utilities {
   :is(.envelope-stage, .closing-stage) { width: max(100vw, calc(100svh * 941 / 1672)); aspect-ratio: 941 / 1672; translate: -50% -50%; }
   @media (min-aspect-ratio: 3 / 4) { :is(.envelope-stage, .closing-stage) { width: calc(100svh * 941 / 1672); } }
+  .envelope-camera { transform-style: preserve-3d; }
   .envelope-piece { backface-visibility: hidden; will-change: transform; }
   .envelope-crack { opacity: 0; }
   [data-envelope="sealed"] .couple-reveal { opacity: 0; }

@@ -15,7 +15,7 @@ const wedding = {
   mapEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3722.653031958155!2d79.08856557525819!3d21.086515780577212!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bd4bf3ccbaa73d7%3A0xc661d9b5ae4c5292!2sMantra%20Celebrations!5e0!3m2!1sen!2sin!4v1798045888529!5m2!1sen!2sin',
   parking: '',
   instructions: 'Wedding feast (स्वरुची भोज): 11:00 AM to 2:30 PM',
-  contact: '',
+  contact: 'Shashank Deshpande - 7038672618\nShweta Deshpande - 9766012014',
   familyFunctions: '',
   memories: [
     { image: '/wedding/moment-1.webp', caption: 'Ameya and Chaitali holding hands by the lake, flowers hidden behind his back', shape: 'aspect-[2/3]' },
@@ -31,19 +31,19 @@ const wedding = {
 const days = [
   {
     date: '9 February 2027',
-    events: [{ id: 'mehendi', title: 'Henna Ceremony', time: '', venue: '' }],
+    events: [{ id: 'mehendi', title: 'Mehendi Ceremony', time: '7:00 PM', venue: '' }],
   },
   {
     date: '10 February 2027',
     events: [
-      { id: 'haldi', title: 'Turmeric Ceremony', time: '', venue: '' },
-      { id: 'sangeet', title: 'Music and Dance', time: '7:00 PM onwards', venue: '' },
+      { id: 'haldi', title: 'Haldi Ceremony', time: '9:00 PM', venue: '' },
+      { id: 'sangeet', title: 'Sangeet Ceremony', time: '7:00 PM onwards', venue: '' },
     ],
   },
   {
     date: '11 February 2027',
     events: [
-      { id: 'barat', title: "Groom's Procession", time: '10:00 AM', venue: '' },
+      { id: 'barat', title: 'Barat', time: '10:00 AM', venue: '' },
       { id: 'lagna', title: 'Wedding Ceremony', time: '11:04 AM', venue: 'Mantra Celebrations Hall, Nagpur' },
     ],
   },
@@ -124,13 +124,16 @@ const leftDoor = 'polygon(13.7% 84.4%,14.3% 44%,15.6% 38%,18.1% 33.8%,23% 29.8%,
 const rightDoor = 'polygon(50% 22.6%,61% 25%,72% 28.4%,81% 33.7%,84% 39%,86% 45%,86% 84.4%,50% 84.4%)'
 const gapDoor = 'polygon(13.7% 84.4%,14.3% 44%,15.6% 38%,18.1% 33.8%,23% 29.8%,30% 26.7%,40% 24%,50.2% 22.6%,61% 25%,72% 28.4%,81% 33.7%,84% 39%,86% 45%,86% 84.4%)'
 
-function Palace({ opening, onOpen }: { opening: boolean; onOpen: () => void }) {
-  return <section aria-label="Palace entrance" className={`fixed inset-0 z-40 isolate h-svh overflow-hidden bg-[#210b0e] text-ivory ${opening ? 'pointer-events-none animate-curtain' : ''}`}>
+function Palace({ opening, onOpen, onFinish }: { opening: boolean; onOpen: () => void; onFinish: () => void }) {
+  return <section aria-label="Palace entrance" className={`fixed inset-0 z-40 isolate h-svh overflow-hidden bg-[#210b0e] text-ivory ${opening ? 'pointer-events-none animate-curtain' : ''}`}
+    onAnimationEnd={event => {
+      if (opening && event.target === event.currentTarget && event.animationName === 'curtain') onFinish()
+    }}>
     <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#552029,#1d080c_91%)]" />
-    <div className="absolute inset-y-0 left-1/2 w-full max-w-[78svh] -translate-x-1/2 overflow-hidden bg-[#38191b] [perspective:1000px]">
+    <div className="absolute inset-y-0 left-1/2 w-full max-w-[78svh] -translate-x-1/2 overflow-hidden bg-[#38191b] [perspective:1000px] [transform-style:preserve-3d]">
       <ImageAsset name="palace" alt="Carved palace doors beneath an illuminated arch" className="absolute inset-0 h-full w-full object-fill" eager />
       <div className={`absolute inset-0 bg-[radial-gradient(ellipse_at_50%_54%,#fff9e6_3%,#f6d998_38%,#92572e_78%)] ${opening ? 'opacity-100' : 'opacity-0'}`} style={{ clipPath: gapDoor }} />
-      {[leftDoor, rightDoor].map((clipPath, i) => <div key={clipPath} className={`absolute inset-0 ${opening ? i ? 'animate-right-door' : 'animate-left-door' : ''}`} style={{ clipPath, transformOrigin: i ? '86% 60%' : '14% 60%' }}>
+      {[leftDoor, rightDoor].map((clipPath, i) => <div key={clipPath} className={`absolute inset-0 will-change-transform [backface-visibility:hidden] ${opening ? i ? 'animate-right-door' : 'animate-left-door' : ''}`} style={{ clipPath, transformOrigin: i ? '86% 60%' : '14% 60%' }}>
         <img src={artwork('palace')} alt="" className="h-full w-full object-fill" />
       </div>)}
       <div className={`absolute inset-0 bg-[linear-gradient(90deg,#210b0e_0%,transparent_19%,transparent_81%,#210b0e_100%)] max-sm:hidden ${opening ? 'opacity-50' : ''}`} />
@@ -143,31 +146,30 @@ function Palace({ opening, onOpen }: { opening: boolean; onOpen: () => void }) {
     <div aria-hidden="true" className={`absolute right-[6.5%] top-1/2 hidden -translate-y-1/2 flex-col items-center gap-5 text-antique transition-opacity duration-300 lg:flex ${opening ? 'opacity-0' : ''}`}>
       <span className="h-14 w-px bg-antique/55" /><span className={`${eyebrow} [writing-mode:vertical-rl] text-ivory`}>The Wedding · 2027</span><span className="h-14 w-px bg-antique/55" />
     </div>
-    <div className={`palace-copy absolute inset-x-5 top-[27%] mx-auto flex max-w-2xl flex-col items-center text-center transition-opacity duration-400 max-[650px]:top-[22%] ${opening ? 'opacity-0' : ''}`}>
+    <div className={`palace-copy absolute inset-x-5 top-[27%] mx-auto flex max-w-2xl flex-col items-center text-center transition-opacity duration-400 max-[650px]:top-[20%] ${opening ? 'opacity-0' : ''}`}>
       <p className={`${eyebrow} text-[#fff1d7] [text-shadow:0_1px_5px_#21040a]`}>With the blessings of our families</p>
       <ImageAsset name="monogram" alt="A&C floral monogram" eager className="my-1 h-[clamp(76px,16svh,156px)] w-auto max-w-[55vw] object-contain mix-blend-screen sm:my-2" />
       <h1 className="text-[clamp(2rem,8.8vw,5.5rem)] leading-[.95] font-medium [text-shadow:0_2px_15px_#26080a]">{wedding.names}</h1>
       <p className="mt-2 text-xl leading-tight italic text-[#fce7c2] sm:mt-3 sm:text-2xl">Two hearts, one beautiful beginning</p>
       <Rule className="my-2 sm:my-3" />
       <p className={`${eyebrow} text-[#fff1d7]`}>{wedding.date}</p>
-      <button disabled={opening} onClick={onOpen} className={`${action} mt-4 cursor-pointer border-[#f0d5a3] bg-[#f6e4bd] px-5 text-[#44121e] shadow-[0_0_30px_#ffcd7b30] hover:bg-[#fff3d9] sm:mt-6`}>
+      <button disabled={opening} onClick={onOpen} className={`${action} mt-4 cursor-pointer touch-manipulation border-[#f0d5a3] bg-[#f6e4bd] px-5 text-[#44121e] shadow-[0_0_30px_#ffcd7b30] hover:bg-[#fff3d9] sm:mt-6`}>
         Open the Invitation <span aria-hidden="true" className="text-lg leading-none">↗</span>
       </button>
     </div>
-    <div aria-hidden="true" className={`palace-footer absolute inset-x-0 bottom-7 flex items-center justify-center gap-3 text-[#fce7c2] transition-opacity sm:bottom-10 ${opening ? 'opacity-0' : ''}`}>
+    <div aria-hidden="true" className={`palace-footer absolute inset-x-0 bottom-5 flex items-center justify-center gap-3 text-[#fce7c2] transition-opacity sm:bottom-10 ${opening ? 'opacity-0' : ''}`}>
       <span className="h-px w-8 bg-antique/70" /><span lang="mr" className="font-marathi text-sm">॥ शुभविवाह ॥</span><span className="h-px w-8 bg-antique/70" />
     </div>
   </section>
 }
 
 function Invitation() {
-  return <section id="invitation" tabIndex={-1} className={`${velvet} relative isolate scroll-mt-16 overflow-hidden px-3 py-9 sm:px-14 sm:py-13`} data-opened>
+  return <section id="invitation" tabIndex={-1} className={`${velvet} relative isolate scroll-mt-16 overflow-hidden px-3 py-8 sm:px-14 sm:py-13`} data-opened>
     <div aria-hidden="true" className="absolute inset-0 bg-[url('/wedding/damask.webp')] bg-cover bg-center opacity-25 mix-blend-screen" />
     <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_10%,#22050f38_62%,#16040bba_100%),linear-gradient(120deg,#9a294526,transparent_35%,transparent_65%,#9a294526)]" />
     <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[30%] origin-left bg-[radial-gradient(ellipse_at_left,#9d294ac9,transparent_72%)] [animation-delay:.05s]" data-drape="left" />
     <div aria-hidden="true" className="absolute inset-y-0 right-0 w-[30%] origin-right bg-[radial-gradient(ellipse_at_right,#9d294ac9,transparent_72%)] [animation-delay:.05s]" data-drape="right" />
-    <div className="relative z-10 mb-5 text-[#f5d3a2]"></div>
-    <article data-invitation-paper lang="mr" className={`${paper} relative mx-auto max-w-[780px] border border-antique px-5 py-9 text-center font-marathi text-wine shadow-[0_18px_75px_#23020d9c] sm:px-14 sm:py-12`}>
+    <article data-invitation-paper lang="mr" className={`${paper} relative mx-auto max-w-[780px] border border-antique px-5 py-8 text-center font-marathi text-wine shadow-[0_18px_75px_#23020d9c] sm:px-14 sm:py-12`}>
       <Frame topCorners={false} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <img src="/wedding/botanicals.svg" alt="" className="absolute -left-14 -top-16 h-40 w-40 object-contain opacity-90 sm:-left-20 sm:-top-24 sm:h-52 sm:w-52" />
@@ -177,9 +179,9 @@ function Invitation() {
       </div>
       <div className="relative z-10 mx-auto max-w-3xl">
         <div className="mx-auto mb-4 grid h-14 w-19 place-items-center rounded-[50%] border border-antique bg-wine sm:h-17 sm:w-23" data-opening-ink><ImageAsset name="monogram" alt="A&C floral monogram" eager className="h-full w-full object-contain px-1" /></div>
-        <div data-opening-ink className="grid grid-cols-2 items-start gap-4 text-sm font-semibold leading-relaxed [animation-delay:.22s] sm:text-base">
-          <div><p>॥ श्री गणेशाय नमः ॥</p><ImageAsset name="ganesha" alt="श्री गणेश" eager className="mx-auto mt-2 h-12 w-auto object-contain sm:h-20" /></div>
-          <div><p>॥ श्री रेणुका माता प्रसन्न ॥</p><ImageAsset name="renuka" alt="श्री रेणुका माता" eager className="mx-auto mt-2 h-12 w-auto object-contain sm:h-20" /></div>
+        <div data-opening-ink className="grid grid-cols-2 items-start gap-3 text-[clamp(0.76rem,3.3vw,1rem)] font-semibold leading-relaxed [animation-delay:.22s] sm:gap-4">
+          <div><p className="min-h-[2.6em] flex items-center justify-center">॥ श्री गणेशाय नमः ॥</p><ImageAsset name="ganesha" alt="श्री गणेश" eager className="mx-auto mt-1.5 h-12 w-auto object-contain sm:mt-2 sm:h-20" /></div>
+          <div><p className="min-h-[2.6em] flex items-center justify-center">॥ श्री रेणुका माता प्रसन्न ॥</p><ImageAsset name="renuka" alt="श्री रेणुका माता" eager className="mx-auto mt-1.5 h-12 w-auto object-contain sm:mt-2 sm:h-20" /></div>
         </div>
         <h2 data-opening-script className="relative mx-auto mt-2 grid w-fit place-items-center px-6 sm:-mt-8 sm:px-10">
           <ImageAsset name="shubh-vivah-calligraphy" alt="शुभ विवाह" eager className="aspect-[2110/506] h-auto w-[min(calc(100vw-7.25rem),26rem)] text-4xl font-bold sm:mt-8" />
@@ -329,11 +331,11 @@ function Countdown() {
   return <div className="mt-8 w-full">
     <p className={`${eyebrow} text-brown`}>Counting down to the muhurat</p>
     <p className="mt-1 text-lg italic text-wine">{when} IST</p>
-    {time.total > 0 ? <div role="timer" aria-live="off" aria-label={`${time.days} days, ${time.hours} hours, ${time.minutes} minutes and ${time.seconds} seconds until the wedding`} className="mx-auto mt-4 grid max-w-sm grid-cols-4 gap-2 sm:gap-3">
+    {time.total > 0 ? <div role="timer" aria-live="off" aria-label={`${time.days} days, ${time.hours} hours, ${time.minutes} minutes and ${time.seconds} seconds until the wedding`} className="mx-auto mt-4 grid max-w-sm grid-cols-4 gap-1.5 sm:gap-3">
       {units.map(([label, value]) => <div key={label} className="relative border border-antique bg-[#f8eedd] px-1 pb-2 pt-3 shadow-[0_8px_20px_#5a1b2414]">
         <span aria-hidden="true" className="absolute inset-1 border border-antique/35" />
-        <span className="relative block text-[clamp(1.9rem,9vw,2.6rem)] leading-none font-semibold tabular-nums text-wine">{String(value).padStart(label === 'Days' ? 1 : 2, '0')}</span>
-        <span className="relative mt-1.5 block font-sans text-[0.68rem] font-medium uppercase tracking-[.16em] text-brown">{label}</span>
+        <span className="relative block text-[clamp(1.75rem,8.5vw,2.6rem)] leading-none font-semibold tabular-nums text-wine">{String(value).padStart(label === 'Days' ? 1 : 2, '0')}</span>
+        <span className="relative mt-1.5 block font-sans text-[clamp(0.58rem,2.4vw,0.7rem)] font-medium uppercase tracking-[.1em] text-brown sm:tracking-[.16em]">{label}</span>
       </div>)}
     </div> : <p className="mt-4 text-2xl italic text-wine">The celebration has begun.</p>}
   </div>
@@ -350,13 +352,18 @@ function Couple() {
   const [stage, setStage] = useState<'sealed' | 'opening' | 'open'>('sealed')
   useEffect(() => {
     if (stage !== 'opening') return
-    const timer = window.setTimeout(() => setStage('open'), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 2600)
+    const timer = window.setTimeout(() => setStage('open'), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 2800)
     return () => window.clearTimeout(timer)
   }, [stage])
 
   return <section id="couple" data-envelope={stage} className={`${paper} relative isolate overflow-hidden text-center text-wine ${stage === 'open' ? 'min-h-svh' : 'h-svh'}`}>
     <Frame />
-    <div className="couple-reveal relative mx-auto flex min-h-svh max-w-xl flex-col items-center justify-center px-6 py-14">
+    <div
+      className="couple-reveal relative mx-auto flex min-h-svh max-w-xl flex-col items-center justify-center px-5 py-10 sm:px-6 sm:py-14"
+      onAnimationEnd={event => {
+        if (stage === 'opening' && event.target === event.currentTarget && event.animationName === 'reveal-card') setStage('open')
+      }}
+    >
       <figure className="relative w-fit max-w-full border border-antique bg-[#f8eedd] p-2 shadow-[0_18px_45px_#4a101d2e]">
         <span aria-hidden="true" className="pointer-events-none absolute -inset-2 border border-wine/30" />
         <img src="/wedding/couple-original.webp" alt="Ameya and Chaitali smiling at each other, Chaitali showing her mehendi and ring" width={1086} height={1448} decoding="async" className="block h-auto max-h-[62svh] w-auto max-w-full"
@@ -374,7 +381,7 @@ function Couple() {
 
     {stage !== 'open' && <div className="absolute inset-x-0 top-0 z-30 h-svh overflow-hidden bg-[#3a0a15]">
       <div aria-hidden="true" className="envelope-backdrop absolute -inset-10 bg-[url(/wedding/envelope-full.webp)] bg-cover bg-center blur-2xl brightness-[.55]" />
-      <button type="button" disabled={stage === 'opening'} onClick={() => setStage('opening')} aria-label="Open the envelope" className="envelope-stage absolute left-1/2 top-1/2 block cursor-pointer [perspective:1600px]">
+      <button type="button" disabled={stage === 'opening'} onClick={() => setStage('opening')} aria-label="Open the envelope" className="envelope-stage absolute left-1/2 top-1/2 block cursor-pointer touch-manipulation [perspective:1600px]">
         <span className="envelope-camera absolute inset-0 block">
           {flaps.map(flap => <span key={flap.name} aria-hidden="true" className="envelope-piece absolute inset-0 bg-[url(/wedding/envelope-full.webp)] bg-cover bg-center"
             style={{ clipPath: flap.clip, transformOrigin: flap.origin, '--open': flap.open, '--delay': `${.45 + flap.delay}s` } as React.CSSProperties} />)}
@@ -409,8 +416,7 @@ function EventArt({ id, className }: { id: string; className: string }) {
 
 function Itinerary() {
   let index = 0
-  return <section id="programme" className={`${velvet} relative isolate scroll-mt-16 overflow-hidden px-2 py-12 sm:px-10 sm:py-20`}>
-    <div data-reveal className="relative mb-6 text-center text-[#ffdfae]"></div>
+  return <section id="programme" className={`${velvet} relative isolate scroll-mt-16 overflow-hidden px-2 py-10 sm:px-10 sm:py-16`}>
     <div className="relative mx-auto max-w-[800px] rounded-t-none bg-[#530c1c] px-2 pb-4 pt-5 text-wine shadow-xl sm:px-7 sm:pb-7 sm:pt-8">
       <div data-reveal className="relative">
         <div className="relative mx-[.5%] border-x border-b border-antique bg-ivory bg-[url(/wedding/paper.svg)] px-4 pb-8 sm:px-10 sm:pb-12">
@@ -439,7 +445,7 @@ function Itinerary() {
                     <span aria-hidden="true" className={`absolute left-4 top-1/2 h-px w-5 bg-[#a27a43] ${left ? 'sm:left-auto sm:right-1/2' : 'sm:left-1/2'}`} />
                     <div className={`flex min-h-22 min-w-0 items-center gap-1 rounded-sm py-1.5 sm:gap-2 ${left ? 'sm:col-start-1 sm:flex-row-reverse sm:pr-6 sm:text-right' : 'sm:col-start-2 sm:pl-6'}`}>
                       <div className="min-w-0 flex-1">
-                        <h4 className="text-[clamp(1.45rem,4vw,2rem)] leading-none font-semibold">{event.title}</h4>
+                        <h4 className="text-[clamp(1.3rem,4.2vw,2rem)] leading-[1.1] font-semibold">{event.title}</h4>
                         {event.time && <p className="mt-1 font-sans text-sm font-medium text-brown">{event.time}</p>}
                         {event.venue && <p className="mt-1 font-sans text-sm text-brown">{event.venue}</p>}
                       </div>
@@ -463,9 +469,9 @@ function Memory({ memory, position }: { memory: typeof wedding.memories[number];
   // Front photo in the middle, its neighbours fanned left and right, the rest tucked behind.
   const place = position === 0 ? 'z-20 -translate-x-1/2 -translate-y-1/2 rotate-[-2deg] scale-100'
     : position === 1 ? 'z-10 -translate-x-[18%] -translate-y-[47%] rotate-[8deg] scale-[.74]'
-    : position === total - 1 ? 'z-10 -translate-x-[82%] -translate-y-[53%] rotate-[-8deg] scale-[.74]'
-    : 'z-0 -translate-x-1/2 -translate-y-1/2 scale-[.6] opacity-0'
-  return <figure aria-hidden={position !== 0} className={`group absolute left-1/2 top-1/2 w-[min(50vw,340px)] border border-antique bg-ivory p-2.5 shadow-[0_15px_38px_#36101960] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.22,.65,.36,1)] ${place}`}>
+      : position === total - 1 ? 'z-10 -translate-x-[82%] -translate-y-[53%] rotate-[-8deg] scale-[.74]'
+        : 'z-0 -translate-x-1/2 -translate-y-1/2 scale-[.6] opacity-0'
+  return <figure aria-hidden={position !== 0} className={`group absolute left-1/2 top-1/2 w-[min(62vw,340px)] border border-antique bg-ivory p-2 shadow-[0_15px_38px_#36101960] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.22,.65,.36,1)] sm:w-[min(50vw,340px)] sm:p-2.5 ${place}`}>
     <div className={`${memory.shape} grid place-items-center overflow-hidden border border-wine/55 bg-[#eed8bb]`}>
       {memory.image && !failed ? <img src={memory.image} alt={memory.caption} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" /> :
         <div className="grid h-full w-full place-items-center bg-[url(/wedding/paper.svg)] px-2 text-center text-brown"><span className="font-sans text-sm">Photograph coming soon</span></div>}
@@ -477,7 +483,7 @@ function Memory({ memory, position }: { memory: typeof wedding.memories[number];
 function Album() {
   const [active, setActive] = useState(0)
   const total = wedding.memories.length
-  return <section id="memories" className="relative isolate flex min-h-svh scroll-mt-16 flex-col items-center justify-center gap-5 overflow-hidden bg-[#4a0d1b] bg-[linear-gradient(#3a0913a6,#3a0913a6),url(/wedding/damask.webp)] bg-size-[auto,auto_100%] bg-center px-6 py-16 text-center text-ivory sm:gap-7 sm:py-16 min-[480px]:bg-size-[auto,420px_auto]">
+  return <section id="memories" className="relative isolate flex min-h-svh scroll-mt-16 flex-col items-center justify-center gap-5 overflow-hidden bg-[#4a0d1b] bg-[linear-gradient(#3a0913a6,#3a0913a6),url(/wedding/damask.webp)] bg-size-[auto,auto_100%] bg-center px-5 py-12 text-center text-ivory sm:gap-7 sm:px-6 sm:py-16 min-[480px]:bg-size-[auto,420px_auto]">
     <Frame hero />
     <header data-reveal className="relative w-full text-[#ffdfae]">
       <h2 className="text-5xl leading-none italic text-ivory sm:text-7xl">Some Special Moments</h2>
@@ -503,13 +509,13 @@ function GuestDetails() {
     ['Family contacts', wedding.contact],
   ]
   return <section id="details" className={`${paper} scroll-mt-16`}>
-    <div className={`${velvet} relative isolate flex flex-col items-center overflow-hidden px-6 pb-0 pt-14 text-center sm:pt-16`}>
+    <div className={`${velvet} relative isolate flex flex-col items-center overflow-hidden px-6 pb-0 pt-11 text-center sm:pt-15`}>
       <header data-reveal className="relative w-full text-[#ffdfae]"><h2 className="text-5xl italic text-ivory sm:text-7xl">Wedding Details</h2><Rule className="mt-2" /><p className="mx-auto mb-5 mt-0 max-w-sm font-sans text-sm">Venue and guest information for the wedding celebration.</p></header>
     </div>
-    <div className="mx-auto max-w-3xl px-6 py-9 sm:px-10 sm:py-12" data-reveal="page">
+    <div className="mx-auto max-w-3xl px-5 py-8 sm:px-10 sm:py-12" data-reveal="page">
       <dl className="grid gap-x-8 border-t border-antique sm:grid-cols-2">
-        {details.map(([label, value]) => <div key={label} className="border-b border-antique/55 py-4"><dt className="text-xl font-semibold">{label}</dt><dd className="mt-1 font-sans text-sm text-brown">{value || 'To be announced'}</dd></div>)}
-        <div className="py-4"><dt className="text-xl font-semibold">Google Maps</dt><dd className="mt-1 font-sans text-sm text-brown"><a className="inline-flex min-h-11 items-center underline" href={wedding.mapUrl} target="_blank" rel="noreferrer">Open in Google Maps</a></dd></div>
+        {details.map(([label, value]) => <div key={label} className="border-b border-antique/55 py-4"><dt className="text-xl font-semibold">{label}</dt><dd className="mt-1 whitespace-pre-line font-sans text-sm leading-relaxed text-brown">{value || 'To be announced'}</dd></div>)}
+        <div className="py-4"><dt className="text-xl font-semibold">Google Maps</dt><dd className="mt-1 font-sans text-sm text-brown"><a className="inline-flex min-h-11 items-center underline hover:text-wine" href={wedding.mapUrl} target="_blank" rel="noreferrer">Open in Google Maps</a></dd></div>
       </dl>
       <div className="mt-5 overflow-hidden border border-antique bg-ivory p-2 shadow-[0_10px_30px_#5a1b2414]">
         <iframe
@@ -531,12 +537,17 @@ const links = [['Invitation', 'invitation'], ['Programme', 'programme'], ['Event
 
 export default function App() {
   const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>('closed')
+  const finishOpening = () => setPhase(current => (current === 'opening' ? 'open' : current))
   useEffect(() => {
+    if (phase === 'open') {
+      const frame = requestAnimationFrame(() => document.getElementById('invitation')?.focus({ preventScroll: true }))
+      return () => cancelAnimationFrame(frame)
+    }
     if (phase !== 'opening') return
-    const timer = window.setTimeout(() => {
-      setPhase('open')
-      requestAnimationFrame(() => document.getElementById('invitation')?.focus({ preventScroll: true }))
-    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 20 : 1850)
+    const timer = window.setTimeout(
+      finishOpening,
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 2200,
+    )
     return () => window.clearTimeout(timer)
   }, [phase])
 
@@ -549,7 +560,7 @@ export default function App() {
         if (!reduceMotion.matches) entry.target.setAttribute('data-in-view', '')
         observer?.unobserve(entry.target)
       }
-    }, { threshold: 0.14 }) : null
+    }, { threshold: 0.08 }) : null
     document.querySelectorAll('[data-reveal]').forEach(element => observer?.observe(element))
 
     const scenes = Array.from(document.querySelectorAll<HTMLElement>('[data-motion]'))
@@ -621,6 +632,6 @@ export default function App() {
         </div>
       </footer>
     </div>}
-    {phase !== 'open' && <Palace opening={phase === 'opening'} onOpen={() => setPhase('opening')} />}
+    {phase !== 'open' && <Palace opening={phase === 'opening'} onOpen={() => setPhase('opening')} onFinish={finishOpening} />}
   </>
 }
