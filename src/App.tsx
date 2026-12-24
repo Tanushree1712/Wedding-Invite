@@ -534,10 +534,143 @@ function GuestDetails() {
 }
 
 const links = [['Invitation', 'invitation'], ['Programme', 'programme'], ['Events', 'celebrations'], ['Memories', 'memories'], ['Details', 'details']]
+const youtubeVideoId = '55-_bXQ3x4c'
+
+function BackgroundMusic({ active, playing, onToggle }: { active: boolean; playing: boolean; onToggle: () => void }) {
+  const iframeRef = useRef<HTMLIFrameElement>(null)
+  const [origin] = useState(() => (typeof window !== 'undefined' ? window.location.origin : ''))
+
+  const sendCommand = (func: 'playVideo' | 'pauseVideo' | 'unMute' | 'mute') => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func, args: [] }),
+      'https://www.youtube.com',
+    )
+  }
+
+  useEffect(() => {
+    if (!active) return
+    if (playing) {
+      sendCommand('unMute')
+      sendCommand('playVideo')
+    } else {
+      sendCommand('pauseVideo')
+    }
+  }, [active, playing])
+
+  const embedSrc = `https://www.youtube.com/embed/${youtubeVideoId}?enablejsapi=1&autoplay=0&controls=0&disablekb=1&fs=0&loop=1&playlist=${youtubeVideoId}&modestbranding=1&playsinline=1&rel=0${origin ? `&origin=${encodeURIComponent(origin)}` : ''}`
+
+  return <>
+    <iframe
+      ref={iframeRef}
+      title="Wedding background music"
+      src={embedSrc}
+      allow="autoplay; encrypted-media"
+      tabIndex={-1}
+      aria-hidden="true"
+      className="pointer-events-none fixed -left-10 -top-10 size-px opacity-0"
+      onLoad={() => {
+        if (active && playing) {
+          sendCommand('unMute')
+          sendCommand('playVideo')
+        }
+      }}
+    />
+    {active && (
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={playing ? 'Mute background music' : 'Play background music'}
+        aria-pressed={playing}
+        className="fixed bottom-4 right-4 z-50 inline-flex size-11 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-antique/80 bg-wine/90 text-ivory shadow-[0_8px_24px_#1d050a66] backdrop-blur-xs transition-colors hover:border-[#f0d5a3] hover:bg-wine sm:bottom-6 sm:right-6"
+      >
+        {playing ? (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+        ) : (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 opacity-75" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+            <path d="M3 3l18 18" />
+          </svg>
+        )}
+      </button>
+    )}
+  </>
+}
+
+function IntroVideo({ onComplete }: { onComplete: () => void }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [visible, setVisible] = useState(false)
+  const [fadingOut, setFadingOut] = useState(false)
+  const completed = useRef(false)
+
+  const finish = () => {
+    if (completed.current) return
+    completed.current = true
+    onComplete()
+  }
+
+  const startFadeOut = () => {
+    setFadingOut(true)
+  }
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setVisible(true))
+    const video = videoRef.current
+    if (video) {
+      video.muted = true
+      video.play().catch(() => {
+        // If autoplay is blocked, fall through to the invitation rather than stalling.
+        startFadeOut()
+      })
+    }
+    const maxTimer = window.setTimeout(startFadeOut, 15000)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(maxTimer)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!fadingOut) return
+    const timer = window.setTimeout(finish, 700)
+    return () => window.clearTimeout(timer)
+  }, [fadingOut])
+
+  return (
+    <div
+      className={`fixed inset-0 z-30 flex items-center justify-center bg-[#210b0e] transition-opacity duration-700 ease-in-out ${visible && !fadingOut ? 'opacity-100' : 'opacity-0'}`}
+    >
+      <video
+        ref={videoRef}
+        src="/wedding/gemini_generated_video.mp4"
+        muted
+        playsInline
+        autoPlay
+        preload="auto"
+        onTimeUpdate={event => {
+          const video = event.currentTarget
+          if (!fadingOut && video.duration && video.duration - video.currentTime <= 0.7) {
+            startFadeOut()
+          }
+        }}
+        onEnded={startFadeOut}
+        onError={finish}
+        className="h-full w-full object-cover"
+      />
+    </div>
+  )
+}
 
 export default function App() {
-  const [phase, setPhase] = useState<'closed' | 'opening' | 'open'>('closed')
-  const finishOpening = () => setPhase(current => (current === 'opening' ? 'open' : current))
+  const [phase, setPhase] = useState<'closed' | 'opening' | 'video' | 'open'>('closed')
+  const [musicPlaying, setMusicPlaying] = useState(false)
+  const finishOpening = () => setPhase(current => (current === 'opening' ? 'video' : current))
+  const finishVideo = () => setPhase(current => (current === 'video' ? 'open' : current))
   useEffect(() => {
     if (phase === 'open') {
       const frame = requestAnimationFrame(() => document.getElementById('invitation')?.focus({ preventScroll: true }))
@@ -607,6 +740,7 @@ export default function App() {
 
   return <>
     {phase === 'opening' && <div aria-hidden="true" className={`${velvet} fixed inset-0`} />}
+    {phase === 'video' && <IntroVideo onComplete={finishVideo} />}
     {phase === 'open' && <div>
       <main>
         <Invitation />
@@ -632,6 +766,7 @@ export default function App() {
         </div>
       </footer>
     </div>}
-    {phase !== 'open' && <Palace opening={phase === 'opening'} onOpen={() => setPhase('opening')} onFinish={finishOpening} />}
+    {(phase === 'closed' || phase === 'opening') && <Palace opening={phase === 'opening'} onOpen={() => { setPhase('opening'); setMusicPlaying(true) }} onFinish={finishOpening} />}
+    <BackgroundMusic active={phase !== 'closed'} playing={musicPlaying} onToggle={() => setMusicPlaying(current => !current)} />
   </>
 }
